@@ -1,0 +1,75 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - 'master'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        include:
+        - system: ubuntu
+          arch: x86_64
+          icon: '🟦'
+
+    name: 🚧${{ matrix.icon }} ${{ matrix.system }} (${{ matrix.arch }})
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: true
+
+    - uses: ./.github/actions/prepare
+      with:
+        system: ${{ matrix.system }}
+        arch:   ${{ matrix.arch   }}
+
+    - uses: ./.github/actions/compile
+      with:
+        system: ${{ matrix.system }}
+        arch:   ${{ matrix.arch   }}
+
+    - uses: ./.github/actions/upload
+      if: ${{ !env.ACT }}
+      with:
+        system: ${{ matrix.system }}
+        arch:   ${{ matrix.arch   }}
+
+  create-release:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - run: rm -rf *
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: xava-*
+      - uses: actions/download-artifact@v4
+        with:
+          name: version.txt
+      - name: Show artifact files
+        run: |
+          ls -R
+
+      - name: Read version file
+        run: |
+          cat version.txt
+          VER=$(cat version.txt)
+          echo "VERSION=$VER" >> $GITHUB_ENV
+
+      - uses: "marvinpinto/action-automatic-releases@latest"
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        with:
+          repo_token: "${{ secrets.GITHUB_TOKEN }}"
+          automatic_release_tag: ${{ env.VERSION }}
+          prerelease: true
+          title: "Development Build"
+          files: |
+            xava-x86_64.AppImage
+

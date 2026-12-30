@@ -1,15 +1,23 @@
-# How to contribute
-Thank you for wanting to contribute to this project. In order to get the development of this project to run as smooth as possible, we will encourage all contributions to follw this simple process:
-
-1. Before any pull request is submitted a github issue must be created for the task.
-2. The new github task is to be opened for suggestions from other contributors.
-3. A pull request is published.
-4. Contributors code review pull request and approve/reject pull request.
-5. Pull request either gets approved or rejected.
-5. Github task is updated and everyone is notified.
-
 # Coding conventions
-* tab for indents
+* 4 spaces for indents
 * curly braces on same line as if, while, for statements
 
-Generally please try to keep the style consistent with the code as it is. 
+Generally please try to keep the style consistent with the code as it is.
+
+# AI assistance attribution
+AI-generated or AI-assisted changes must be disclosed in every commit, whether
+written by a human using an AI tool or by a coding agent. Append a git trailer
+to the commit message naming the assistant that produced the change:
+
+```
+Co-authored-by: <Assistant Name> <email>
+```
+
+For example, when the change was written by DeepSeek:
+
+```
+Co-authored-by: DeepSeek-V4 Flash <ai@deepseek.com>
+```
+
+Name the specific model/assistant; if several tools helped, add one trailer per
+tool. See `AGENTS.md` for the version of these rules aimed at coding agents. 
